@@ -13,7 +13,7 @@
 //   r2, resid   smoothness of the log-growth curve (OLS fit, residual spread)
 //   up          share of day-to-day increases
 //   last_vs_med log(last day / recent median) — a last-day jump
-//   spike       1 when the max day exceeds 8x the recent median
+//   spike       1 when the max day exceeds 6x the recent median
 //   accel       recent-7-day slope minus overall slope
 //   lvl         log recent median level
 //   trend       log(mean of last 3 active days / mean of first 3 active days)
@@ -126,8 +126,8 @@ function features(g: Game): number[] {
   let lvW = lv;
   if (lv.length >= 4) {
     const s = [...lv].sort((a, b) => a - b);
-    const lo = percentile(s, 5);
-    const hi = percentile(s, 95);
+    const lo = percentile(s, 2.5);
+    const hi = percentile(s, 97.5);
     lvW = lv.map((v) => Math.min(Math.max(v, lo), hi));
   }
   const slope = theilSen(lvW);
@@ -150,7 +150,7 @@ function features(g: Game): number[] {
   const last = d[d.length - 1];
   const lastVsMed = Math.log((last + 1) / (medAct + 1));
   const mx = act.length ? Math.max(...act) : 0;
-  const spike = medAct > 0 && mx > 8 * medAct ? 1 : 0;
+  const spike = medAct > 0 && mx > 6 * medAct ? 1 : 0;
   const slope7 = theilSen(act.slice(-7).map((x) => Math.log(x + 1)));
   const accel = slope7 - slope;
   const lvl = Math.log(medAct + 1);
